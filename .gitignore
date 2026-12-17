@@ -1,0 +1,34 @@
+# ---- 数据：原始数据与 prepare 的产物都不进 Git（体积大、能重新生成）----
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+!data/raw/SHA256SUMS
+data/processed/*
+!data/processed/.gitkeep
+
+# ---- 运行产物：训练 / 评估 / 推理 / 对比，每次一个目录，可重新跑出来 ----
+runs/
+logs/
+reports/*.png
+reports/*.csv
+
+# ---- Python ----
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ---- 工具缓存 ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

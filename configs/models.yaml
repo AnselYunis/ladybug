@@ -1,0 +1,66 @@
+# configs/models.yaml —— 模型清单：有哪些模型、用不用、各自要什么输入
+#
+# 分工：
+#   代码 src/ladybug/models/zoo/*.py  只用 @register_model("名字") 登记"怎么造"，不写任何元数据
+#   本文件                            登记"用不用 + 要什么输入 + 推荐超参"，改这里不用碰代码
+#
+# 加一个模型要动几处：zoo/ 下新增（或复用）一个文件里的一个 @register_model，再加下面一段配置。
+# 调用方（train / evaluate / predict）一行不用改。
+#
+# 字段：
+#   in_channels   1 = 灰度，3 = 三通道（ImageNet 预训练网络都要 3 通道）
+#   input_size    输入边长（正方形），32～1024
+#   norm          dataset = 本数据集统计的均值方差；imagenet = 预训练时的均值方差（要求 in_channels: 3）
+#   lr / batch_size  命令行不写时用的推荐值
+#   description   一句话说明（list 里显示）
+#   enabled       true / false，家族与模型两级都显式写
+#
+# 改完自检：
+#   uv run ladybug models                列出清单（不需要 torch）
+#   uv run ladybug models verify         真的造一遍、跑一次前向，确认清单和代码对得上
+
+version: 1
+
+families:
+
+  # ---------------- 从零训练的小网络：96×96 三通道，用本数据集的均值方差 ----------------
+  # 基础要求里的"1 个从零训练的小 CNN"：4 层卷积，78 万参数，CPU 上几分钟一轮。
+
+  smallcnn:
+    module: smallcnn
+    enabled: true
+    defaults: {in_channels: 3, input_size: 96, norm: dataset, lr: 1e-3, batch_size: 32}
+    models:
+      smallcnn: {enabled: true, description: "SmallCNN（2026），从零训练，4 层卷积 + 全局平均池化"}
+
+  # ---------------- torchvision 预训练网络：224×224 三通道，用 ImageNet 均值方差 ----------------
+  # 迁移学习基线：11.7M（resnet18）/ 25.6M（resnet50），2200 张数据上必须靠预训练权重。
+
+  resnet:
+    module: resnet
+    enabled: true
+    defaults: {in_channels: 3, input_size: 224, norm: imagenet, lr: 1e-4, batch_size: 32}
+    models:
+      resnet18: {enabled: true, description: "ResNet-18（2015），主力基线"}
+      resnet34: {enabled: true, description: "ResNet-34（2015），加深对照"}
+      resnet50: {enabled: true, description: "ResNet-50（2015），精度上限"}
+
+  # 部署档：给实时推理（摄像头 / 视频）用，2.5M / 5.5M 参数。
+
+  mobilenet_v3:
+    module: mobilenet_v3
+    enabled: true
+    defaults: {in_channels: 3, input_size: 224, norm: imagenet, lr: 1e-4, batch_size: 64}
+    models:
+      mobilenet_v3_large: {enabled: true, description: "MobileNetV3-Large（2019），精度优先"}
+      mobilenet_v3_small: {enabled: true, description: "MobileNetV3-Small（2019），速度优先"}
+
+  # 大模型对照：参数量 133M / 138M，8G 显存上 batch 只能开 8，用来画"参数多不等于准"。
+
+  vgg:
+    module: vgg
+    enabled: true
+    defaults: {in_channels: 3, input_size: 224, norm: imagenet, lr: 1e-4, batch_size: 8}
+    models:
+      vgg11: {enabled: true, description: "VGG-11（2014），对照用"}
+      vgg16: {enabled: true, description: "VGG-16（2014），对照用"}

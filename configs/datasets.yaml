@@ -1,0 +1,74 @@
+# configs/datasets.yaml —— 数据集清单：有哪些数据集、类别怎么认、怎么查、怎么划分
+#
+# 事实只写一处：类别表、通道数、数据放在哪、检查项与参数、划分比例，全在这个文件里。
+# 代码里没有数据集名、没有路径、没有类别表。
+#
+# 改完自检：
+#   uv run ladybug data list          列出清单（不读图，很快）
+#   uv run ladybug data checks        已注册的组织形式 / 划分方法 / 检查项及参数
+#   uv run ladybug data inspect ladybug   扫描 + 划分前检查，只报不写
+#   uv run ladybug data prepare ladybug   扫描 → 检查 → 划分 → 检查 → 统计 → 写盘
+#
+# 字段：
+#   root        原始数据目录（相对项目根）
+#   classes     类别表，顺序 = 标签编号；[a, b] 或 {a: 显示名}
+#   channels    1 = 灰度，3 = 彩色
+#   layout      原始文件怎么组织：method 是已注册的组织形式，params 是它的参数
+#   split       怎么划分：stratified（分层随机）或 predefined（沿用自带的划分）
+#   checks      before_split / after_split：要跑哪些检查、各自的参数
+#   exclude     人工审核后决定剔除的样本：路径（相对 root、正斜杠）→ 原因
+#
+# 检查只报告、不删数据：确认要剔除的写进 exclude，prepare 时记进 dropped.csv。
+
+version: 1
+
+plugins: []          # 项目外的扩展模块（里面用 @register_check 等注册），读配置前先导入
+
+datasets:
+
+  ladybug:
+    description: 瓢虫 Coccinellidae 10 种，2500 张（特写 1000 / 远景 1000 / 手绘 500），来源 iNaturalist CC0
+
+    # 原始数据：Dataset/<物种>/<物种>_<图像类型>/*.jpg|png
+    # 类别取第一级目录名，正好是物种名；三种图像类型在第二级，不影响分类
+    root: data/raw/Dataset
+    channels: 3
+
+    classes:
+      - Calvia quatuordecimguttata
+      - Cheilomenes sexmaculata
+      - Coccinella septempunctata
+      - Coccinella transversalis
+      - Exochomus quadripustulatus
+      - Henosepilachna vigintioctopunctata
+      - Hippodamia variegata
+      - Propylea quatuordecimpunctata
+      - Psyllobora vigintimaculata
+      - Tytthaspis sedecimpunctata
+
+    layout:
+      method: class_folders
+      params: {extensions: [.jpg, .jpeg, .png]}
+
+    split:
+      method: stratified
+      params: {seed: 42, ratios: {train: 0.70, val: 0.15, test: 0.15}}
+
+    checks:
+      before_split:
+        image_readable: {}                                   # 损坏 / 截断 / 假扩展名
+        class_known: {}                                      # 类别不在 classes 里 → 错误
+        duplicate_content: {}                                # 同类完全重复 → 警告；跨类 → 错误
+        class_balance: {params: {max_ratio: 1.5, min_per_class: 100}}
+        min_short_side: {params: {min_side: 64}}             # 本组新增：短边太小训练时会被放大成糊图
+        image_mode: {params: {modes: [RGB]}}                 # Sketch 是 png，但同样是 RGB
+      after_split:
+        split_class_coverage: {params: {min_per_class: 5}}   # 每份每类至少 5 张
+        split_leakage: {}                                    # 同一张图不能跨份
+
+    # 体检发现 3 组"同类内容完全相同"的图（都在 Far）：保留先出现的那张，副本剔除。
+    # 不剔除的话，分层随机划分可能把一对副本拆到 train / test，split_leakage 会判为泄漏。
+    exclude:
+      Hippodamia variegata/Hippodamia variegata_Far/Hippodamia Variegata_24.jpg: 与 _2.jpg 内容完全相同（md5 一致），保留先出现的那张
+      Hippodamia variegata/Hippodamia variegata_Far/Hippodamia Variegata_72.jpg: 与 _60.jpg 内容完全相同（md5 一致），保留先出现的那张
+      Propylea quatuordecimpunctata/Propylea quatuordecimpunctata_Far/Propylea Quatuordecimpunctata_96.jpg: 与 _70.jpg 内容完全相同（md5 一致），保留先出现的那张
