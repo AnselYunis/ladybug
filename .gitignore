@@ -23,9 +23,13 @@ dist/
 # ---- 工具缓存 ----
 .pytest_cache/
 .ruff_cache/
+.pytest-tmp/
+pytest-cache-files-*/
 .mypy_cache/
 .coverage
 htmlcov/
+# DSH 在目录里跑命令时留的标记文件（0 字节），与项目无关
+ladybug.workspace
 
 # ---- 编辑器 / 系统 ----
 .vscode/
