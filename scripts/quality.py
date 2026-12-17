@@ -30,8 +30,9 @@ def main(argv: list[str]) -> int:
     if fast:
         pytest_cmd += ["-m", "not e2e"]
     steps = [
-        ("ruff check", [sys.executable, "-m", "ruff", "check", *TARGETS]),
-        ("ruff format --check", [sys.executable, "-m", "ruff", "format", "--check", *TARGETS]),
+        # --no-cache：不往仓库里写 .ruff_cache（CI 上只读检出、或缓存目录权限不对时也不会失败）
+        ("ruff check", [sys.executable, "-m", "ruff", "check", "--no-cache", *TARGETS]),
+        ("ruff format --check", [sys.executable, "-m", "ruff", "format", "--check", "--no-cache", *TARGETS]),
         ("pytest", pytest_cmd),
     ]
     for name, cmd in steps:

@@ -63,7 +63,7 @@ uv run ladybug predict --source data/raw/Dataset/Calvia\ quatuordecimguttata
 
 ### 本机实测输出（CPU，Windows 11 / Python 3.12；只训练 1 轮，只证明链路通）
 
-`prepare`（2500 张逐张解码算哈希，约 22 秒）：
+`prepare`（2500 张逐张解码算哈希，本机 20～60 秒，取决于磁盘和系统缓存）：
 
 ```
 原始快照 3b074b3ffd3d：共 2500 张 | Calvia quatuordecimguttata=250 …
