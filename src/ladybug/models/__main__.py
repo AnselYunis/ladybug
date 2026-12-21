@@ -17,7 +17,22 @@ from ladybug.common.yaml_io import dumps_yaml
 from ladybug.models.catalog import ZOO_PACKAGE, default_catalog, import_all_model_files
 from ladybug.models.registry import BUILDERS, declared_in
 
-NUM_CLASSES = 6  # 只用来造模型看结构，和具体数据集无关
+
+def num_classes() -> int:
+    """verify 造模型时用几个类别：取 configs/datasets.yaml 里第一个数据集的类别数。
+
+    以前这里写死 6（那是另一个项目的类别数），结果 verify 打印的参数量比训练时少了一个头的量，
+    看到的人会以为"同一个模型两个参数量"。现在跟着数据集走，verify 的数字和训练日志对得上。
+    datasets.yaml 读不出来时退回 10：verify 只关心"造不造得出来、前向形状对不对"。
+    """
+    from ladybug.common.schema import ConfigError
+    from ladybug.data.config import get_dataset, load_datasets
+
+    try:
+        names = list(load_datasets())
+        return len(get_dataset(names[0]).classes) if names else 10
+    except (ConfigError, FileNotFoundError, OSError):
+        return 10
 
 
 def cmd_list(_: argparse.Namespace) -> int:
@@ -58,17 +73,18 @@ def cmd_verify(args: argparse.Namespace) -> int:
     import torch  # 只有 verify 需要 torch
 
     catalog = default_catalog()
+    n_classes = num_classes()
     rows, failures = [], []
     for name in args.names or catalog.names():
         try:
             info = catalog.get(name)
-            model = catalog.build(name, NUM_CLASSES, for_inference=True).eval()
+            model = catalog.build(name, n_classes, for_inference=True).eval()
             # 按清单声明的输入造 2 张全黑的假图：(批, 通道, 高, 宽)。通道数写错，这里就会报错
             x = torch.zeros(2, info.in_channels, info.input_size, info.input_size)
             with torch.no_grad():
                 out = model(x)
-            if tuple(out.shape) != (2, NUM_CLASSES):
-                raise RuntimeError(f"输出形状应为 (2, {NUM_CLASSES})，实际是 {tuple(out.shape)}")
+            if tuple(out.shape) != (2, n_classes):
+                raise RuntimeError(f"输出形状应为 (2, {n_classes})，实际是 {tuple(out.shape)}")
         except Exception as e:  # 一个不通过不影响检查其余的，最后汇总
             failures.append((name, f"{type(e).__name__}: {e}"))
             continue
