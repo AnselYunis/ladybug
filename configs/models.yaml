@@ -24,7 +24,7 @@ version: 1
 families:
 
   # ---------------- 从零训练的小网络：96×96 三通道，用本数据集的均值方差 ----------------
-  # 基础要求里的"1 个从零训练的小 CNN"：4 层卷积，78 万参数，CPU 上几分钟一轮。
+  # 基础要求里的"1 个从零训练的小 CNN"：4 层卷积，31.7 万参数（316,970），CPU 上 20 秒一轮。
 
   smallcnn:
     module: smallcnn
@@ -34,7 +34,7 @@ families:
       smallcnn: {enabled: true, description: "SmallCNN（2026），从零训练，4 层卷积 + 全局平均池化"}
 
   # ---------------- torchvision 预训练网络：224×224 三通道，用 ImageNet 均值方差 ----------------
-  # 迁移学习基线：11.7M（resnet18）/ 25.6M（resnet50），2200 张数据上必须靠预训练权重。
+  # 迁移学习基线：11.2M（resnet18）/ 25.6M（resnet50），2200 张数据上必须靠预训练权重。
 
   resnet:
     module: resnet
@@ -45,7 +45,7 @@ families:
       resnet34: {enabled: true, description: "ResNet-34（2015），加深对照"}
       resnet50: {enabled: true, description: "ResNet-50（2015），精度上限"}
 
-  # 部署档：给实时推理（摄像头 / 视频）用，2.5M / 5.5M 参数。
+  # 部署档：给实时推理（摄像头 / 视频）用，1.5M / 5.5M 参数。
 
   mobilenet_v3:
     module: mobilenet_v3

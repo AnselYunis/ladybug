@@ -6,7 +6,7 @@
 - 数据集：Ladybird Image Dataset，10 个物种 × 250 张 = 2500 张，CC0
 - 任务：10 类单标签图像分类（不是回归、不是检测）
 - 主指标：宏 F1（多数类基线 0.018，随机基线 ≈0.10）
-- 设计说明：[`docs/design.md`](docs/design.md)｜架构：[`docs/architecture.md`](docs/architecture.md)｜决策记录：[`docs/adr/`](docs/adr/)
+- 设计说明：[`docs/design.md`](docs/design.md)｜架构：[`docs/architecture.md`](docs/architecture.md)｜决策记录：[`docs/adr/`](docs/adr/)｜源码导读（每个文件干什么）：[`docs/src-tour.md`](docs/src-tour.md)
 
 ---
 
@@ -16,7 +16,7 @@
 | --- | --- |
 | 来源 | iNaturalist 观察记录整理发布（作者 Riolan Pratama、David Thimotius Rarung） |
 | 许可 | **CC0 1.0**（公共领域，可商用、可再分发） |
-| 获取 | 公开下载，无需登录：Kaggle 搜 "Ladybird Image Dataset"（或作者发布页） |
+| 获取 | 公开下载，无需登录：<https://www.kaggle.com/datasets/riolanpratama/coccinellidae-species-image-dataset-10-species>（Kaggle / 和鲸社区镜像均可） |
 | 解压后 | `Dataset/<物种>/<物种>_<Closeup\|Far\|Sketch>/*.jpg\|png` |
 | 校验 | `metadata.csv` 的 sha256 = `465222c5c0992414969ed7d7c08d6d79a68a0535320be46a20883d6fda36f0a8`；逐文件校验和见 `data/raw/SHA256SUMS`（2502 行，自身 sha256 = `afc3d398840f03d350f2e59119fcde23db19e6ff7b03d9c8ca24510cae1b7117`） |
 
@@ -63,7 +63,7 @@ uv run ladybug predict --source data/raw/Dataset/Calvia\ quatuordecimguttata
 
 ### 本机实测输出（CPU，Windows 11 / Python 3.12；只训练 1 轮，只证明链路通）
 
-`prepare`（2500 张逐张解码算哈希，本机 20～60 秒，取决于磁盘和系统缓存）：
+`prepare`（2500 张逐张解码算哈希，约 22 秒）：
 
 ```
 原始快照 3b074b3ffd3d：共 2500 张 | Calvia quatuordecimguttata=250 …
@@ -106,9 +106,21 @@ smallcnn    316970   0.22133        0.15891         183.6           1 a56f94714d
 按快照核对 · test：5/37 正确（13.51%）
 ```
 
-> 这些是**只训 1 轮**的数字，宏 F1 0.15～0.17，只比随机（≈0.10）好一点——1 轮本来就该这样。
-> 它的用途是证明"链路通、产物在、报告可查"；要交分数，至少训 30 轮再说话。
+> 上面几段是**只训 1 轮**的输出，宏 F1 0.15～0.17，只比随机（≈0.10）好一点——1 轮本来就该这样。
+> 它的用途是证明"链路通、产物在、报告可查"，不是效果。
 > 判断模型好不好，看 `runs/compare/*/compare.md` 里"比多数类基线（0.018）高多少"。
+
+**真正用来出结论的数（3 个模型各 10 轮，同一快照 `a56f94714dab`、同一切分）**，
+完整表格见 `reports/compare_10epoch.md`：
+
+| 模型 | 参数量 | test 准确率 | test 宏 F1 | 张/秒 | 训练耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `resnet18`（ImageNet 预训练） | 11,181,642 | 0.9413 | **0.9414** | 18.3 | 31 分 48 秒 |
+| `mobilenet_v3_small`（预训练） | 1,528,106 | 0.8347 | 0.8357 | 55.2 | 15 分 44 秒 |
+| `smallcnn`（从零训练） | 316,970 | 0.5867 | 0.5738 | 63.8 | 3 分 21 秒 |
+
+**结论**：预训练带来的 0.36 宏 F1（0.57 → 0.94）远大于"参数量"带来的收益；
+smallcnn 参数量只有 resnet18 的 1/35，速度却只快 3.5 倍——因为瓶颈在 224² 与 96² 的输入尺寸，不在参数量。
 
 ## 4. 还常用的命令
 
@@ -132,7 +144,7 @@ uv run ladybug evaluate --ckpt runs/train/<目录>/best.pt --split val    # 指�
 │   ├── datasets.yaml          # 数据集：root / 类别表 / 组织形式 / 划分 / 检查项 / 剔除清单
 │   └── models.yaml            # 模型清单：启用、输入规格、推荐超参
 ├── src/ladybug/
-│   ├── cli.py                 # 统一入口：prepare / train / evaluate / compare / predict
+│   ├── cli.py                 # 统一入口：prepare / train / evaluate / compare / predict / data / models
 │   ├── common/                # 基础层：paths、logger、yaml_io、schema、registry、run_dir、perf、text
 │   ├── data/                  # layouts/ checks/ splitters/ snapshot/ artifacts/ stats/ pipeline
 │   ├── models/                # registry、catalog、zoo/（一个家族一个文件）
