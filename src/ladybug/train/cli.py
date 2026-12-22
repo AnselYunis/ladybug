@@ -20,7 +20,7 @@ from ladybug.common.schema import ConfigError
 from ladybug.common.yaml_io import dump_yaml
 from ladybug.data.config import get_dataset, load_datasets
 from ladybug.data.pipeline import StaleOutputError
-from ladybug.models import ModelNotAvailable, get_model_info, list_models
+from ladybug.models import ModelNotAvailable, get_model_info, list_models, model_choice
 from ladybug.train.dataset import load_training_data
 from ladybug.train.fit import fit
 from ladybug.train.session import TrainSettings, open_session
@@ -28,9 +28,27 @@ from ladybug.train.session import TrainSettings, open_session
 __all__ = ["main"]
 
 
+def _model_arg(value: str) -> str:
+    """argparse 的 type：把模型层的 ValueError 转成 argparse 认的 ArgumentTypeError。
+
+    argparse 对 TypeError/ValueError 只会打印 "invalid _model_arg value"，只有
+    ArgumentTypeError 才会把我们写的原因原样印出来。
+    """
+    try:
+        return model_choice(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="ladybug train", description="训练一个模型清单里启用的模型")
-    p.add_argument("--model", required=True, choices=list_models(), help="模型名（configs/models.yaml）")
+    p.add_argument(
+        "--model",
+        required=True,
+        type=_model_arg,
+        metavar="模型名",
+        help=f"configs/models.yaml 里已启用的模型：{', '.join(list_models())}",
+    )
     p.add_argument("--dataset", default=None, help="数据集名（要先 prepare）；配置里只有一个数据集时可以不写")
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--batch-size", type=int, default=None, help="不写就用 models.yaml 的推荐值")

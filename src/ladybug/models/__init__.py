@@ -26,6 +26,7 @@ from ladybug.models.catalog import (
     default_catalog,
     get_model_info,
     list_models,
+    model_choice,
 )
 from ladybug.models.registry import register_model
 
@@ -37,5 +38,6 @@ __all__ = [
     "default_catalog",
     "get_model_info",
     "list_models",
+    "model_choice",
     "register_model",
 ]

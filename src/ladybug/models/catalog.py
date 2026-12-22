@@ -264,6 +264,27 @@ def get_model_info(name: str) -> ModelInfo:
     return default_catalog().get(name)
 
 
+def model_choice(value: str) -> str:
+    """命令行 --model 的校验函数。名字写错或模型已停用时，说清原因，而不是只说 "invalid choice"。
+
+    停用不是笔误，所以两种情况分开报：
+      名字不存在 → 带上"是不是想写 xxx"的猜测 + 已启用清单；
+      名字存在但停用 → 说清是谁设的 enabled: false，怎么打开。
+    argparse 会捕获 ValueError 并打印成 "argument --model: <原因>"，退出码 2。
+    """
+    catalog = default_catalog()
+    try:
+        info = catalog.get(value, allow_disabled=True)
+    except ModelNotAvailable as exc:
+        raise ValueError(str(exc)) from None
+    if not info.enabled:
+        raise ValueError(
+            f"模型 {value!r} 已停用（{catalog.disabled_reason(value)}），"
+            f"要用它就把对应的 enabled 改成 true；已启用的：{', '.join(catalog.names())}"
+        )
+    return value
+
+
 def build_model(name: str, num_classes: int, *, for_inference: bool = False, **options: Any):
     return default_catalog().build(name, num_classes, for_inference=for_inference, **options)
 

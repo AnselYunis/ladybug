@@ -9,7 +9,8 @@ import pytest
 from ladybug.common.paths import ROOT
 from ladybug.common.schema import ConfigError
 from ladybug.common.yaml_io import load_yaml
-from ladybug.models.catalog import ModelCatalog
+from ladybug.models import catalog as catalog_module
+from ladybug.models.catalog import ModelCatalog, model_choice
 
 GOOD = """\
 version: 1
@@ -84,3 +85,14 @@ def test_repository_catalog_is_consistent() -> None:
     assert {"smallcnn", "resnet18", "mobilenet_v3_small"} <= set(catalog.names())
     assert catalog.get("smallcnn").norm == "dataset"  # 从零训练：用本数据集的均值方差
     assert catalog.get("resnet18").norm == "imagenet"
+
+
+def test_model_choice_explains_disabled_model(monkeypatch, tmp_path: Path) -> None:
+    """命令行 --model 用停用的模型名：要给出"已停用 + 怎么打开"，而不是 invalid choice。"""
+    cat = ModelCatalog.from_yaml(write_models(tmp_path, GOOD))
+    monkeypatch.setattr(catalog_module, "default_catalog", lambda: cat)
+    assert model_choice("smallcnn") == "smallcnn"
+    with pytest.raises(ValueError, match="已停用"):
+        model_choice("resnet18")
+    with pytest.raises(ValueError, match="没有模型"):
+        model_choice("resnet1")
