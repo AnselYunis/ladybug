@@ -34,10 +34,42 @@ uv run ladybug data list                   # 看到 1 个数据集：ladybug，1
 | `uv run ladybug evaluate --split test --final` | 两个模型各一次；不加 `--final` 被拒绝（退出码 2） |
 | `uv run ladybug compare` | 2 个模型入表，结论段落自动生成 |
 | `uv run ladybug predict --source <物种目录>` | 递归读 250 张，2 秒，`predictions.csv` 带真实类别与所属的份 |
-| `uv run python scripts/quality.py` | ruff check 通过、format 通过、pytest **39 passed**，最后一行 `质量门：全绿` |
+| `uv run python scripts/quality.py` | ruff check 通过、format 通过、pytest **40 passed**，最后一行 `质量门：全绿` |
 
-> 说明：1 轮训练只用来证明链路通，宏 F1 0.15～0.17（随机基线约 0.10）不代表最终效果；
-> 交正式结果前至少训 30 轮，并把 `runs/compare/*/compare.md` 一起提交。
+**三个模型 × 10 轮（2026-12-22 补跑，真正用来出结论的数）**
+
+| 命令 | 训练耗时 | 最好 val 准确率 | test 准确率 / 宏 F1 |
+| --- | ---: | ---: | --- |
+| `train --model smallcnn --epochs 10` | 3 分 21 秒 | 0.5802（第 10 轮） | 0.5867 / 0.5738 |
+| `train --model resnet18 --epochs 10 --pretrained` | 31 分 48 秒 | 0.9438（第 10 轮） | 0.9413 / **0.9414** |
+| `train --model mobilenet_v3_small --epochs 10 --pretrained` | 15 分 44 秒 | 0.8636（第 9 轮） | 0.8347 / 0.8357 |
+
+同一份快照 `a56f94714dab`、同一切分（train 1748 / val 374 / test 375）；
+对比表由 `uv run ladybug compare` 生成 → `reports/compare_10epoch.md`（`runs/compare/20261222-162322/compare.md` 的副本）。
+
+> 说明：1 轮那两条记录保留着，用来说明"链路通"；**结论只用上面 3 个模型 × 10 轮的数**。
+> 宏 F1 从 smallcnn 0.5738 到 resnet18 0.9414，差距来自"是否用 ImageNet 预训练"，
+> 不是来自参数量（详见下面 M5 一节）。30 轮的正式结果留到答辩前，如果时间允许再跑。
+
+---
+
+## 0.2 分工与自评分总表（第十组）
+
+| 模块 | 分值 | 负责人 | 自评分 |
+| --- | ---: | --- | ---: |
+| M1 问题定义与架构设计 | 10 | 任建宇 | 10 |
+| M2 仓库骨架与分层 | 5 | 任建宇 | 5 |
+| M3 配置与校验 | 5 | 李佳衡 | 5 |
+| M4 数据流水线 | 10 | 李佳衡 | 10 |
+| M5 模型清单与训练 | 10 | 梁展豪 | 10 |
+| M6 模型包与评估 | 5 | 田浩然 | 5 |
+| M7 推理入口 | 5 | 田浩然 | 5 |
+| M8 测试与质量门 | 5 | 安庭漳 | 5 |
+| M9 团队协作 | 5 | 安庭漳 | 5 |
+| **合计** | **60** | — | **60** |
+
+每人负责的模块分值：任建宇 15、李佳衡 15、梁展豪 10、田浩然 10、安庭漳 10；
+组内最终得分按 **60 ÷ 5 = 12 分/人** 均分（见 `docs/team.md`）。
 
 ---
 
@@ -86,7 +118,7 @@ uv run ladybug data list                   # 看到 1 个数据集：ladybug，1
 
 | 要求 | 证据文件 | 验证命令 | 预期输出 |
 | --- | --- | --- | --- |
-| ≥3 个模型：1 个从零小 CNN + ≥1 个 ImageNet 预训练，同数据同切分 | `configs/models.yaml`（8 个模型）、`models/zoo/smallcnn.py` | `uv run ladybug models` | `smallcnn`（norm=dataset）+ `resnet18/34/50`、`mobilenet_v3_*`、`vgg11/16`（norm=imagenet） |
+| ≥3 个模型：1 个从零小 CNN + ≥1 个 ImageNet 预训练，同数据同切分 | `configs/models.yaml`（8 个模型）、`models/zoo/smallcnn.py`、`reports/compare_10epoch.md` | `uv run ladybug models` 看清单；`uv run ladybug compare` 看对比 | 清单里 8 个（`smallcnn` norm=dataset；`resnet18/34/50`、`mobilenet_v3_*`、`vgg11/16` norm=imagenet）；**真跑过 3 个 × 10 轮**：宏 F1 resnet18 0.9414 / mobilenet_v3_small 0.8357 / smallcnn 0.5738 |
 | 注册表 + 清单；加模型只新增文件与配置；停用只改配置 | `models/registry.py`、`models/catalog.py` | `uv run ladybug models verify` | 每个模型"清单与代码一致"（真的造一遍、跑前向） |
 | 输入规格由清单声明，训练代码里没有"如果是 VGG" | `model_io/plan.py` | `grep -rn "224\|imagenet" src/ladybug/train/*.py` | 只有注释；没有硬编码尺寸/均值 |
 | 预处理方案 = 模型声明 × 数据统计，训练/评估/推理共用 | `model_io/plan.py`、`train/session.py`、`evaluate/run.py`、`infer/predictor.py` | `uv run pytest tests/unit/test_plan.py -q` | 5 passed |
@@ -129,46 +161,88 @@ uv run ladybug data list                   # 看到 1 个数据集：ladybug，1
 
 ---
 
-## 10. 破坏实验（两次，都真的变红）
+## 10. 破坏实验（三次，下面是 2026-12-22 的实测输出，不是"预期"）
 
-**实验 A：把类别表改坏 —— 配置校验与数据检查要接住**
+### 实验 A：把类别表改坏 —— `class_known` 变红，旧产物原样不动
+
+**改坏了什么**：`configs/datasets.yaml` 的 `classes` 删掉最后一行 `- Tytthaspis sedecimpunctata`（10 类 → 9 类）。
 
 ```bash
-# 1. 备份
 cp configs/datasets.yaml configs/datasets.yaml.bak
-# 2. 删掉最后一个物种（Psyllobora vigintimaculata）
-#    用编辑器删掉 classes 列表的最后一行
-uv run ladybug prepare ladybug
+# 删掉 classes 的最后一行
+uv run ladybug data prepare ladybug
 ```
 
-预期：退出码 1，日志里出现
-`class_known` 的错误，说清"250 张图的类别（Psyllobora vigintimaculata）不在 classes 里"，
-并列出涉及的路径；`data/processed/ladybug/` 里的旧产物**原样不动**（写入是原子的）。
-恢复：`mv configs/datasets.yaml.bak configs/datasets.yaml`，再 `prepare` 一次通过。
+**实测输出**（2026-12-22 15:27，退出码 1）：
 
-**实验 B：改一张测试图 —— 指纹核对要拒绝出数字**
+```
+ladybug / class_folders：250 个文件的类别不在 classes 里，label 记为 -1，交给 class_known 检查
+原始快照 de6eb2e400ef：共 2250 张 | Calvia quatuordecimguttata=250  …  Psyllobora vigintimaculata=250
+  检查项             结果       耗时  备注
+  image_readable     ✓ 通过  3.33 秒
+  class_known        ✗ 失败   529 µs
+  duplicate_content  ✓ 通过   633 µs
+  class_balance      ✓ 通过   998 µs
+  min_short_side     ! 警告   979 µs
+  image_mode         ✓ 通过   646 µs
+  [错误] class_known: 250 张图的类别（Tytthaspis sedecimpunctata）不在 classes 里：
+         Tytthaspis sedecimpunctata/Tytthaspis sedecimpunctata_Closeup/Tytthaspis Sedecimpunctata_101.jpg、… 等 250 个
+```
+
+| 观测项 | 实测结果 |
+| --- | --- |
+| 哪条检查变红 | **`class_known`（✗ 失败）**，其余 5 项通过/警告 |
+| 产物有没有被写坏 | **没有**：`snapshot.yaml` 的 sha256 前 16 位在破坏前后都是 `2367DC079723AD36`（写入是原子的） |
+| 错误信息够不够用 | 够：说了**多少张**（250）、**哪个类别**、**列了路径**、给了 `等 250 个` |
+| 恢复 | 还原配置再跑 → 退出码 0，快照仍是 `a56f94714dab`，与破坏前完全一致 |
+
+### 实验 B：改一张验证图 —— `SnapshotIntegrityError`，拒绝出数字
+
+**改坏了什么**：把 val 里的 `Calvia quatuordecimguttata/Calvia quatuordecimguttata_Closeup/Calvia Quatuordecimguttata_109.jpg`
+用 PIL 重存一遍（8,029 B → 11,018 B，肉眼几乎看不出差别）。
+内容哈希前 16 位：`c0e121cb95b0f67a` → `ab31524756e21565`。
 
 ```bash
-uv run ladybug prepare ladybug
-uv run ladybug evaluate --split val            # 先确认能出数字
-# 把 test 里任意一张图内容改掉（哪怕只是重存一次 jpg）
-uv run ladybug evaluate --split val
+uv run ladybug evaluate --split val --ckpt runs/train/20261217-175506_ladybug_smallcnn/best.pt
 ```
 
-预期：评估在读图时失败，日志出现"…的内容和快照 … 记录的不一致（快照之后被改过），请重新扫描"，
-**不产出 `report.json`**。恢复：`uv run ladybug prepare ladybug`（重新算哈希），数字应该与改图前一致。
+**实测输出**（退出码 1）：
+
+```
+  File "src/ladybug/train/dataset.py", line 52, in __getitem__
+    image = to_model_image(self.snap.open_image(self.paths[i]), self.plan)  # 读图走快照：先核对再解码
+  File "src/ladybug/data/snapshot.py", line 66, in read_bytes
+    raise SnapshotIntegrityError(
+ladybug.data.snapshot.SnapshotIntegrityError: Calvia quatuordecimguttata/Calvia quatuordecimguttata_Closeup/Calvia Quatuordecimguttata_109.jpg 的内容和快照 a56f94714dab 记录的不一致（快照之后被改过），请重新扫描
+```
+
+| 观测项 | 实测结果 |
+| --- | --- |
+| 哪道守卫拦住 | `Snapshot.read_bytes`（`data/snapshot.py:61-66`），每次读图都用文件字节重算哈希 |
+| 有没有出数字 | **没有**：失败的运行目录 `runs/eval/20261222-152610_ladybug_smallcnn` 是**空目录**；成功的 `20261222-152545_ladybug_smallcnn` 有 6 个文件（`report.json`、`report.md`、`permissions.csv`…） |
+| 恢复 | 按字节还原图片，sha256 回到 `c0e121cb95b0f67a`，再评估 → 准确率 0.2353 / 宏 F1 0.1674，与改图前一致 |
 
 > 为什么不是"指纹变了但照样出数字"：`Snapshot.open_image` 每次读图都先用文件字节重算内容哈希，
 > 和快照里记的比；不一致就抛 `SnapshotIntegrityError`。这是"数据对不上就停"的最后一道守卫。
 
-**实验 C（顺带）：坏图与空目录**
+### 实验 C（顺带）：坏输入
 
 ```bash
-mkdir -p /tmp/empty_dir
-uv run ladybug predict --source /tmp/empty_dir          # 预期：报"文件夹里没有图片"，退出码 1
-printf 'not an image' > /tmp/bad.jpg
-uv run ladybug predict --source /tmp/bad.jpg            # 预期：报"无法解码图片"，退出码 1
+uv run ladybug predict --source <空目录>
+uv run ladybug predict --source <内容是 "not an image" 的假 .jpg>
 ```
+
+**实测输出**（都是退出码 1）：
+
+```
+ladybug.frame_source.core.base.SourceOpenError: 文件夹（含子文件夹）里没有图片: .dsh-empty
+  （支持的扩展名: ['.bmp', '.jpeg', '.jpg', '.png', '.tif', '.tiff', '.webp']）
+
+ladybug.frame_source.core.base.SourceOpenError: 无法解码图片（文件损坏或格式不支持）: .dsh-bad.jpg
+```
+
+> 复现要点：实验 A 改的是**配置**，实验 B 改的是**数据字节**，两者都在"读之前"被拦住。
+> 这两条也是 `docs/adr/0003` 说的"故意不做抽象"的底气——校验放在数据入口，而不是分散在各处。
 
 ---
 
@@ -192,3 +266,28 @@ uv run ladybug predict --source /tmp/bad.jpg            # 预期：报"无法解
 - e2e 只跑 1 轮，验证的是链路通，**不能**用它说明模型效果。
 - `Sketch` 只有 50 张/类，按类型看指标时波动大，结论只能当趋势。
 - 环境要求 `uv sync` 能联网（首次装 torch）；离线机器需要提前准备 wheel 缓存。
+
+---
+
+## 13. 复用声明（来源 | 复用了什么 | 本组改了什么）
+
+**复用的来源**：课程项目 `steel.defect`（分支 `refactor/plugin-arch`）的工程骨架——
+注册表与配置、"快照 + 指纹"、"模型包记住数据"三件事的结构与实现思路。
+数据、类别表、检查项参数、模型选择、评估结论**全部是本组自己的**，来自全新的数据集
+（瓢虫 10 类，非 NEU-CLS、非脑 PET）。**没有复用**：GUI（`gui/`）与课程数据的任何代码分支；
+旧版脚本式入口（`train_v2.py` 之类）不复存在，根目录只有 `cli.py` 一个入口。
+
+| 来源 | 复用了什么 | 本组改了什么 |
+| --- | --- | --- |
+| `steel.defect` · `common/` | paths / logger / yaml_io / schema / registry / run_dir / perf 的结构 | 项目名与根目录标记改为 `ladybug` / `ladybug.workspace`；**运行目录名加入数据集与模型**（原为纯时间戳，复盘问题之一） |
+| `steel.defect` · `data/` | layouts / checks / splitters / snapshot / artifacts / pipeline / stats | 接入新数据集（`class_folders` 两层目录，类别取第一级）；**新增检查项 `min_short_side`**（尺寸不统一的数据集不能用"等于固定尺寸"的检查）；剔除清单填了 3 条真实重复图 |
+| `steel.defect` · `models/` | registry / catalog / zoo 的注册表模式 | 家族裁剪为 4 个（`smallcnn` / `resnet` / `mobilenet_v3` / `vgg`，共 8 个模型），**新增从零训练的小 CNN `smallcnn`**；输入规格改为 3 通道 96/224 |
+| `steel.defect` · `train/checkpoint.py` + `preprocess.py` | 模型包与预处理方案分离的思路 | **拆出独立模块 `model_io/`**，评估/推理只依赖它而不直接依赖训练脚本；格式版本重置为 1；`find_latest_checkpoint` 支持按数据集筛选 |
+| `steel.defect` · `train/` | dataset / transforms / session / loops / fit / plots 的结构 | 沿用结构与思路；模型、数据、超参全部由配置驱动 |
+| `steel.defect` · `evaluate/` | metrics / compare | **新增 `report.py`：`report.json` + `report.md`**（原只有 txt/csv/png）；对比表增加 Markdown 与"结论"段落；test 评估增加 `--final` 闸门 |
+| `steel.defect` · `infer/` + `frame_source/` | 统一帧源与推理入口 | `predictions.csv` 增加 `source` 列（完整路径）；`frame_source` 保持独立、可整体拷走 |
+| `steel.defect` · `tests/`、`docs/` | 测试与文档的组织方式 | 全部重写：新数据集的单元测试（9 个检查项、4 种组织形式、预处理方案、配置校验）、e2e 冒烟、设计/架构/ADR/分工/自评 |
+
+**"改坏它、看它变红"的实验**（复用代码必须做过，见 §10 的三次实测）：
+删掉类别表里的一个物种 → `prepare` 立刻报 `class_known` 错误并列出 250 张图，旧产物哈希不变；
+改一张验证图的字节 → `evaluate` 在读图时报"内容和快照记录的不一致"，**不产出 `report.json`**。
