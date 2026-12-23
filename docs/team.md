@@ -9,14 +9,11 @@
 
 | 成员 | 学号 | 负责模块 | 负责代码 |
 | --- | --- | --- | --- |
-| 任建宇（组长） | 2428624251 | M1 问题定义与架构设计（10）、M2 仓库骨架与分层（5） | `docs/design.md`、`docs/architecture.md`、`docs/adr/*`、`src/ladybug/cli.py`、`src/ladybug/common/{paths,logger,perf,recorder,run_dir,text,registry,naming}.py`、`pyproject.toml` |
-| 李佳衡 | 2428624104 | M3 配置与校验（5）、M4 数据流水线（10） | `configs/datasets.yaml`、`src/ladybug/common/{schema,yaml_io}.py`、`src/ladybug/data/*`（layouts、checks、splitters、snapshot、artifacts、pipeline、steps、stats、derive） |
-| 梁展豪 | 2428624010 | M5 模型清单与训练（10） | `configs/models.yaml`、`src/ladybug/models/*`（含 `zoo/`）、`src/ladybug/train/*` |
-| 田浩然 | 2428624157 | M6 模型包与评估（5）、M7 推理入口（5） | `src/ladybug/model_io/*`、`src/ladybug/evaluate/*`、`src/ladybug/infer/*`、`src/ladybug/frame_source/*` |
-| 安庭漳 | 2428624211 | M8 测试与质量门（5）、M9 团队协作（5） | `tests/*`、`scripts/quality.py`、`CONTRIBUTING.md`、`docs/team.md`、`docs/self-assessment.md` |
-| **合计** | — | **M1–M9 共 60 分** | 94 个文件 / 7,247 行 |
-
-> 分值合计：任建宇 15 + 李佳衡 15 + 梁展豪 10 + 田浩然 10 + 安庭漳 10 = **60**。
+| 任建宇（组长） | 2428624251 | M1 问题定义与架构设计、M2 仓库骨架与分层 | `docs/design.md`、`docs/architecture.md`、`docs/adr/*`、`src/ladybug/cli.py`、`src/ladybug/common/{paths,logger,perf,recorder,run_dir,text,registry,naming}.py`、`pyproject.toml` |
+| 李佳衡 | 2428624104 | M3 配置与校验、M4 数据流水线 | `configs/datasets.yaml`、`src/ladybug/common/{schema,yaml_io}.py`、`src/ladybug/data/*`（layouts、checks、splitters、snapshot、artifacts、pipeline、steps、stats、derive） |
+| 梁展豪 | 2428624010 | M5 模型清单与训练 | `configs/models.yaml`、`src/ladybug/models/*`（含 `zoo/`）、`src/ladybug/train/*` |
+| 田浩然 | 2428624157 | M6 模型包与评估、M7 推理入口 | `src/ladybug/model_io/*`、`src/ladybug/evaluate/*`、`src/ladybug/infer/*`、`src/ladybug/frame_source/*` |
+| 安庭漳 | 2428624211 | M8 测试与质量门、M9 团队协作 | `tests/*`、`scripts/quality.py`、`CONTRIBUTING.md`、`docs/team.md`、`docs/self-assessment.md` |
 
 ## 二、协作约定
 
