@@ -2,12 +2,12 @@
 # @File       : metrics.py
 # @Path       : ladybug/src/ladybug/evaluate/metrics.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-10 16:37:33
 # @Version    : v1.0.0
 # @Description:
 # @ChangeLog:
-#   2026-12-10 16:37:33 | Matri | v1.0.0 | 初始化创建
+#   2026-12-10 16:37:33 | 任建宇 | v1.0.0 | 初始化创建
 from dataclasses import dataclass
 
 import numpy as np

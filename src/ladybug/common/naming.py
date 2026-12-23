@@ -2,12 +2,12 @@
 # @File       : naming.py
 # @Path       : ladybug/src/ladybug/common/naming.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-07 15:26:53
 # @Version    : v1.0.0
 # @Description:
 # @ChangeLog:
-#   2026-12-07 15:26:53 | Matri | v1.0.0 | 初始化创建
+#   2026-12-07 15:26:53 | 任建宇 | v1.0.0 | 初始化创建
 # run_id: 启动的时间
 # run_stem = train_run_id_数据集名_model
 

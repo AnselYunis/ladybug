@@ -2,12 +2,12 @@
 # @File       : paths.py
 # @Path       : ladybug/ladybug/common/paths.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-07 15:01:30
 # @Version    : v1.0.0
 # @Description: 用这个脚本来管理项目当中的所有数据，所有路径唯一的来源
 # @ChangeLog:
-#   2026-12-07 15:01:30 | Matri | v1.0.0 | 初始化创建
+#   2026-12-07 15:01:30 | 任建宇 | v1.0.0 | 初始化创建
 import os
 from pathlib import Path
 

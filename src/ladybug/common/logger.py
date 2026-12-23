@@ -2,12 +2,12 @@
 # @File       : logger.py
 # @Path       : ladybug/ladybug/common/logger.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-07 15:37:26
 # @Version    : v1.0.0
 # @Description:
 # @ChangeLog:
-#   2026-12-07 15:37:26 | Matri | v1.0.0 | 初始化创建
+#   2026-12-07 15:37:26 | 任建宇 | v1.0.0 | 初始化创建
 import logging
 import platform
 import sys

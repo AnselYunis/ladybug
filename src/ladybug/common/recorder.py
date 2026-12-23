@@ -2,12 +2,12 @@
 # @File       : recorder.py
 # @Path       : ladybug/src/ladybug/common/recorder.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-08 08:41:01
 # @Version    : v1.0.0
 # @Description:把数字落到文件里面，日志是给人看的，csv / json是给程序的
 # @ChangeLog:
-#   2026-12-08 08:41:01 | Matri | v1.0.0 | 初始化创建
+#   2026-12-08 08:41:01 | 任建宇 | v1.0.0 | 初始化创建
 
 import csv
 import json

@@ -2,7 +2,7 @@
 # 作用：综合自检。uv run python -m ladybug.frame_source        （加 --camera 顺便测摄像头）
 #
 # 测五件事：
-#   1. 注册表里有四个内置源；
+#   1. 注册表里有五个内置源（摄像头 / 单图 / 图片列表 / 文件夹 / 视频）；
 #   2. 四种字符串各自被认成正确的源，stride / seek / 结束都正常；
 #   3. 各种错误输入都当场报错、报得清楚；
 #   4. 后台线程包装器：文件类不丢帧、后台出错能带回主线程；
@@ -70,7 +70,21 @@ writer.release()  # 一定要 release，视频文件才完整
 (tmp / "empty").mkdir()  # 一个空文件夹，用来测“没有图片”的报错
 
 # ---------- 1. 注册表 ----------
-check("四个内置源已注册", len(list_sources()) == 4, str(list_sources()))
+# list_sources() 返回 {配置类名: 源类名}，这里把五种内置源都写死，多一个少一个都算红。
+_EXPECTED_SOURCES = {
+    "CameraConfig": "CameraSource",
+    "ImageConfig": "ImageSource",
+    "ImageListConfig": "ImageListSource",
+    "ImageFolderConfig": "ImageFolderSource",
+    "VideoConfig": "VideoSource",
+}
+_registered = list_sources()
+check(
+    "五个内置源已注册",
+    _registered == _EXPECTED_SOURCES,
+    f"多出来的：{ {k: v for k, v in _registered.items() if _EXPECTED_SOURCES.get(k) != v} }；"
+    f"缺的：{ {k: v for k, v in _EXPECTED_SOURCES.items() if _registered.get(k) != v} }",
+)
 
 # ---------- 2. 四种输入 ----------
 with create_frame_source(str(folder / "f_1.png")) as src:

@@ -2,12 +2,12 @@
 # @File       : _torchvision.py
 # @Path       : ladybug/src/ladybug/models/zoo/_torchvision.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-08 14:41:05
 # @Version    : v1.0.0
 # @Description: 用torchvision中几个现成的模型文件，方便快速使用
 # @ChangeLog:
-#   2026-12-08 14:41:05 | Matri | v1.0.0 | 初始化创建
+#   2026-12-08 14:41:05 | 任建宇 | v1.0.0 | 初始化创建
 import logging
 from collections.abc import Callable
 

@@ -2,12 +2,12 @@
 # @File       : __init__.py.py
 # @Path       : ladybug/src/ladybug/models/zoo/__init__.py.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-09 16:45:13
 # @Version    : v1.0.0
 # @Description:
 # @ChangeLog:
-#   2026-12-09 16:45:13 | Matri | v1.0.0 | 初始化创建
+#   2026-12-09 16:45:13 | 任建宇 | v1.0.0 | 初始化创建
 
 
 # 作用：模型库 —— 这个目录只放模型实现，不放任何框架代码。

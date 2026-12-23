@@ -2,12 +2,12 @@
 # @File       : __init__.py.py
 # @Path       : ladybug/src/ladybug/data/layouts/__init__.py.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-10 08:32:50
 # @Version    : v1.0.0
 # @Description: 
 # @ChangeLog:
-#   2026-12-10 08:32:50 | Matri | v1.0.0 | 初始化创建
+#   2026-12-10 08:32:50 | 任建宇 | v1.0.0 | 初始化创建
 # 作用：组织形式的对外接口。导入本包即注册四种内置组织形式。
 #
 #   from ladybug.data.layouts import LAYOUTS

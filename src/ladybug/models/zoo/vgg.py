@@ -2,12 +2,12 @@
 # @File       : vgg.py
 # @Path       : ladybug/src/ladybug/models/zoo/vgg.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-08 14:50:44
 # @Version    : v1.0.0
 # @Description: VGG家族 2014年
 # @ChangeLog:
-#   2026-12-08 14:50:44 | Matri | v1.0.0 | 初始化创建
+#   2026-12-08 14:50:44 | 任建宇 | v1.0.0 | 初始化创建
 
 import torch.nn as nn
 

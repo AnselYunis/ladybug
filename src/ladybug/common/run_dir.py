@@ -2,12 +2,12 @@
 # @File       : run_dir.py
 # @Path       : ladybug/src/ladybug/common/run_dir.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-08 08:15:45
 # @Version    : v1.0.0
 # @Description: 每次运行要做的三件事组合起来，起名字，创建产物目录，装载日志
 # @ChangeLog:
-#   2026-12-08 08:15:45 | Matri | v1.0.0 | 初始化创建
+#   2026-12-08 08:15:45 | 任建宇 | v1.0.0 | 初始化创建
 
 import logging
 from dataclasses import dataclass

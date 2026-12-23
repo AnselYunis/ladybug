@@ -2,12 +2,12 @@
 # @File       : transforms.py
 # @Path       : ladybug/src/ladybug/train/transforms.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-10 15:40:35
 # @Version    : v1.0.0
 # @Description:
 # @ChangeLog:
-#   2026-12-10 15:40:35 | Matri | v1.0.0 | 初始化创建
+#   2026-12-10 15:40:35 | 任建宇 | v1.0.0 | 初始化创建
 import torch
 from PIL import Image
 from torchvision.transforms import v2

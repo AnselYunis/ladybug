@@ -2,12 +2,12 @@
 # @File       : resnet.py
 # @Path       : ladybug/src/ladybug/models/zoo/resnet.py
 # @Project    : ladybug
-# @Author     : Matri
+# @Author     : 任建宇
 # @Date       : 2026-12-08 15:00:00
 # @Version    : v1.0.0
 # @Description: ResNet家族 2015年
 # @ChangeLog:
-#   2026-12-08 15:00:00 | Matri | v1.0.0 | 初始化创建
+#   2026-12-08 15:00:00 | 任建宇 | v1.0.0 | 初始化创建
 
 import torch.nn as nn
 
