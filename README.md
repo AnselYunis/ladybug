@@ -199,7 +199,7 @@ e2e 用 tmp 目录里现造的 3 类小数据集跑 `prepare → 训练 1 轮 �
 
 ## 8. 已知限制
 
-- `evaluate` / `infer` 仍 import `train.dataset`、`train.transforms`（见 `docs/adr/0003`，扩展项 X2 未认领）。
+- `evaluate` / `infer` 仍 import `train.dataset`、`train.transforms`（见 `docs/adr/0003`）。
 - 没有实验追踪（MLflow / TensorBoard），只有"一次运行一个目录 + CSV/YAML"。
 - 没有做 Grad-CAM 与跨域（Closeup→Far/Sketch）专门评估，这两项写在下一步。
 - `Sketch` 只有 50 张/类，按类型看的指标波动大。

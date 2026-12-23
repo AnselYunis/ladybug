@@ -151,8 +151,8 @@ common ─→ （只有标准库 + pyyaml + pandas）
 | --- | --- | --- |
 | [0001](adr/0001-config-single-source.md) | 事实只写一处：类别表/路径/超参/检查参数全在 `configs/`，读取即校验 | 配置字段多，改结构要同步改 schema 与测试 |
 | [0002](adr/0002-model-package-contract.md) | 模型包是训练与推理之间唯一的约定，评估/推理先核对数据指纹 | 换数据必须重训；模型包比纯权重文件大 |
-| [0003](adr/0003-what-we-deliberately-did-not-abstract.md) | 故意不抽象的地方：evaluate 复用 train 的 Dataset/transforms、不做插件化引擎、不做实验追踪 | 评估/推理仍依赖 train 包；扩展项 X2 不能认领 |
-| [0004](adr/0004-one-dataset-config-file.md) | 数据集配置先放在一份 `configs/datasets.yaml`，不按数据集分目录 | 数据集变多时文件会变长；X4 不可认领 |
+| [0003](adr/0003-what-we-deliberately-did-not-abstract.md) | 故意不抽象的地方：evaluate 复用 train 的 Dataset/transforms、不做插件化引擎、不做实验追踪 | 评估/推理仍依赖 train 包 |
+| [0004](adr/0004-one-dataset-config-file.md) | 数据集配置先放在一份 `configs/datasets.yaml`，不按数据集分目录 | 数据集变多时文件会变长 |
 
 ---
 
@@ -164,7 +164,7 @@ common ─→ （只有标准库 + pyyaml + pandas）
 
 **没做到（写在这里，不装作没有）**：
 
-- `evaluate` / `infer` 仍 import `train.dataset`、`train.transforms`（ADR-0003，扩展项 X2 未认领）。
+- `evaluate` / `infer` 仍 import `train.dataset`、`train.transforms`（ADR-0003）。
 - 没有实验追踪（MLflow / TensorBoard），只有每次运行一个目录 + `summary.yaml`。
 - 没有 Grad-CAM、没有跨域（Closeup→Far/Sketch）专门评估，这两项是下一步。
 - 数据集只有一份配置文件（ADR-0004），还没有做到"每数据集一个目录"。
